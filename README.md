@@ -33,8 +33,8 @@ the result matches what you selected.
 
 ## Install
 
-**As an extension.** Build the package with `uv run --no-project build.py` or take `bambu-studio.mcpb` from a release. In Claude
-Desktop open Settings → Extensions → Advanced settings → Install extension and choose the file. Double-clicking only
+**As an extension.** Download `bambu-studio.mcpb` from the [releases](https://github.com/Gurkenglas1/bambu-studio-connector/releases)
+(or build it with `uv run --no-project build.py`). In Claude Desktop open Settings → Extensions → Advanced settings → Install extension and choose the file. Double-clicking only
 works if Windows has linked `.mcpb` files to Claude.
 
 **Or by configuration file.** Put this folder in a permanent place and add this to `claude_desktop_config.json`:

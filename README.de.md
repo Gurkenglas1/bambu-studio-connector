@@ -38,8 +38,8 @@ Profilen, fragt den Drucker im Heimnetz ab und kann, nur wenn du es erlaubst, Dr
 
 ## Installieren
 
-**Als Erweiterung:** Paket mit `uv run --no-project build.py` bauen oder `bambu-studio.mcpb` aus einem Release nehmen. In Claude
-Desktop Einstellungen → Erweiterungen → erweiterte Einstellungen → Erweiterung installieren und die Datei wählen. Ein
+**Als Erweiterung:** `bambu-studio.mcpb` unter [Releases](https://github.com/Gurkenglas1/bambu-studio-connector/releases) herunterladen
+(oder mit `uv run --no-project build.py` selbst bauen). In Claude Desktop Einstellungen → Erweiterungen → erweiterte Einstellungen → Erweiterung installieren und die Datei wählen. Ein
 Doppelklick geht nur, wenn Windows `.mcpb`-Dateien mit Claude verknüpft hat.
 
 **Oder über die Konfigurationsdatei:** Diesen Ordner dauerhaft ablegen und in `claude_desktop_config.json` ergänzen:
