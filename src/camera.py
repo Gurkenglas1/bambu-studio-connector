@@ -20,10 +20,10 @@ class Rtsp:
     def _read(self, n: int) -> bytes:
         while len(self.buffer) < n:
             if time.monotonic() > self.deadline:
-                raise CameraError("Die Kamera hat nicht rechtzeitig ein Bild geliefert.")
+                raise CameraError("The camera did not deliver an image in time.")
             part = self.sock.recv(65536)
             if not part:
-                raise CameraError("Die Kamera hat die Verbindung beendet.")
+                raise CameraError("The camera closed the connection.")
             self.buffer += part
         out, self.buffer = self.buffer[:n], self.buffer[n:]
         return out
@@ -62,7 +62,7 @@ class Rtsp:
                     continue
                 head += byte
                 if len(head) > 65536:
-                    raise CameraError("Unverständliche Antwort der Kamera.")
+                    raise CameraError("The camera sent an answer that cannot be understood.")
             first, *rest = head.decode("utf-8", "replace").strip().split("\r\n")
             found = {k.strip().lower(): v.strip() for k, v in (r.split(":", 1) for r in rest if ":" in r)}
             body = self._read(min(int(found.get("content-length", 0)), 1_000_000)).decode("utf-8", "replace")
@@ -71,11 +71,11 @@ class Rtsp:
                 self.challenge = found["www-authenticate"]
                 continue
             if status != "200":
-                raise CameraError("Die Kamera lehnt den Zugangscode ab." if status == "401" else
-                                  f"Die Kamera antwortet mit Fehler {status}. LAN-Livebild am Drucker aktivieren.")
+                raise CameraError("The camera refuses the access code." if status == "401" else
+                                  f"The camera answers with error {status}. Switch on LAN live view at the printer.")
             self.session = found.get("session", self.session).split(";")[0]
             return found, body
-        raise CameraError("Die Kamera lehnt den Zugangscode ab.")
+        raise CameraError("The camera refuses the access code.")
 
 
 def h264_keyframe(rtsp: Rtsp, sdp: str) -> bytes:
@@ -135,7 +135,7 @@ def snapshot(sock, url: str, user: str, password: str, timeout: float, max_width
         head, sdp = rtsp.request("DESCRIBE", url, Accept="application/sdp")
         video = next((p for p in re.split(r"(?m)^(?=m=)", sdp) if p.startswith("m=video")), "")
         if "H264" not in video.upper():
-            raise CameraError("Dieses Kameraformat wird nicht unterstützt.")
+            raise CameraError("This camera format is not supported.")
         control = re.search(r"(?m)^a=control:(\S+)", video)
         base = head.get("content-base", url).rstrip("/")
         track = control[1] if control and control[1] != "*" else ""
@@ -145,11 +145,11 @@ def snapshot(sock, url: str, user: str, password: str, timeout: float, max_width
         rtsp.request("PLAY", url, Range="npt=0.000-")
         data = h264_keyframe(rtsp, video)
     except TimeoutError:
-        raise CameraError("Die Kamera hat nicht rechtzeitig ein Bild geliefert.") from None
+        raise CameraError("The camera did not deliver an image in time.") from None
     decoder = av.CodecContext.create("h264", "r")
     frames = decoder.decode(av.Packet(data)) + decoder.decode(None)
     if not frames:
-        raise CameraError("Das Kamerabild ließ sich nicht lesen.")
+        raise CameraError("The camera image could not be read.")
     frame = frames[0]
     width = min(max_width, frame.width) // 2 * 2
     height = round(frame.height * width / frame.width) // 2 * 2
@@ -170,10 +170,10 @@ def jpeg_frame(sock, user: str, password: str, timeout: float) -> bytes:
         data = b""
         while len(data) < n:
             if time.monotonic() > deadline:
-                raise CameraError("Die Kamera hat nicht rechtzeitig ein aktuelles Bild geliefert.")
+                raise CameraError("The camera did not deliver a current image in time.")
             part = sock.recv(min(65536, n - len(data)))
             if not part:
-                raise CameraError("Die Kamera hat die Verbindung beendet. Zugangscode und LAN-Livebild prüfen.")
+                raise CameraError("The camera closed the connection. Check the access code and LAN live view.")
             data += part
         return data
 
@@ -183,10 +183,10 @@ def jpeg_frame(sock, user: str, password: str, timeout: float) -> bytes:
         for _ in range(2):
             size = int.from_bytes(read(16)[:4], "little")
             if not 0 < size < 10_000_000:
-                raise CameraError("Unverständliche Antwort der Kamera.")
+                raise CameraError("The camera sent an answer that cannot be understood.")
             frame = read(size)
     except TimeoutError:
-        raise CameraError("Die Kamera hat nicht rechtzeitig ein aktuelles Bild geliefert.") from None
+        raise CameraError("The camera did not deliver a current image in time.") from None
     if not (frame.startswith(b"\xff\xd8") and frame.rstrip(b"\0").endswith(b"\xff\xd9")):
-        raise CameraError("Das Kamerabild ist beschädigt.")
+        raise CameraError("The camera image is damaged.")
     return frame

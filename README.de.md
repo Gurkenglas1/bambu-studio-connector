@@ -15,6 +15,9 @@ Profilen, fragt den Drucker im Heimnetz ab und kann, nur wenn du es erlaubst, Dr
 
 > **Beta. Benutzung auf eigene Gefahr, bleib beim Drucker.** Siehe [Teststand](#teststand).
 
+Einstellungen und Meldungen sind englisch, Claude antwortet trotzdem auf Deutsch. Die Rückfrage-Fenster am PC erscheinen
+auf einem deutschen Windows auf Deutsch.
+
 ## Beispiele
 
 <img src="docs/example.png" alt="Regalwinkel in der Vorschau von Bambu Studio" width="230" align="right">
@@ -92,13 +95,13 @@ Alles ist **ab Werk aus**, und Claude hat kein Werkzeug, um es einzuschalten:
 
 | Einstellung | Variable | Wirkung bei `true` |
 |---|---|---|
-| Drucke starten | `BAMBU_ALLOW_PRINT` | Vor jedem Start fragt ein Fenster am PC |
-| Start ohne Rückfrage | `BAMBU_PRINT_WITHOUT_ASKING` | Nur für Dateien, die in dieser Sitzung geslict wurden |
+| Drucke starten („Allow starting prints“) | `BAMBU_ALLOW_PRINT` | Vor jedem Start fragt ein Fenster am PC |
+| Start ohne Rückfrage („Start prints without asking“) | `BAMBU_PRINT_WITHOUT_ASKING` | Nur für Dateien, die in dieser Sitzung geslict wurden |
 | … nach fertigem Druck | `BAMBU_PRINT_AFTER_FINISH` | **Riskant:** Das alte Teil kann noch auf der Platte liegen |
 | … trotz Warnungen | `BAMBU_PRINT_DESPITE_WARNINGS` | Sonst wird gefragt |
-| Steuern | `BAMBU_ALLOW_CONTROL` | Pause, Fortsetzen, Licht, Tempo |
-| Abbrechen, Teile überspringen | `BAMBU_ALLOW_STOP` | Eigener Schalter |
-| Steuern ohne Rückfrage | `BAMBU_CONTROL_WITHOUT_ASKING` | Fortsetzen, Abbrechen, Überspringen ohne Fenster |
+| Steuern („Allow controlling the printer“) | `BAMBU_ALLOW_CONTROL` | Pause, Fortsetzen, Licht, Tempo |
+| Abbrechen, Teile überspringen („Allow stopping prints or single parts“) | `BAMBU_ALLOW_STOP` | Eigener Schalter |
+| Steuern ohne Rückfrage („Resume, stop and skip without asking“) | `BAMBU_CONTROL_WITHOUT_ASKING` | Fortsetzen, Abbrechen, Überspringen ohne Fenster |
 
 `BAMBU_MAX_AUTO_HOURS` (etwa `4`) und `BAMBU_QUIET_HOURS` (etwa `22:00-07:00`) begrenzen automatische Starts weiter.
 

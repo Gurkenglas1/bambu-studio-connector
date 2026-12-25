@@ -79,7 +79,7 @@ wheels = [
 
 [[package]]
 name = "bambu-studio-connector"
-version = "1.7.0b1"
+version = "1.7.0b2"
 source = { virtual = "." }
 default-groups = []
 dependencies = [

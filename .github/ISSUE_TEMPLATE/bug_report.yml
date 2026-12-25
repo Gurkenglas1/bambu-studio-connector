@@ -23,7 +23,7 @@ body:
     id: version
     attributes:
       label: Connector and Bambu Studio version / Version von Konnektor und Bambu Studio
-      placeholder: 1.7.0-beta.1, Bambu Studio 2.9.2
+      placeholder: 1.7.0-beta.2, Bambu Studio 2.9.2
     validations:
       required: true
   - type: input

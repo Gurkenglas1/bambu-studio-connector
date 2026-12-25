@@ -156,7 +156,7 @@ def clean_user(profiles):
 def test_saved_preset_is_usable_and_never_overwritten(clean_user, cut):
     S.write_preset("process", "Test Ä", STANDARD, {"wall_loops": 4})
     assert config(cut(process="Test Ä")[1])["wall_loops"] == "4"
-    with pytest.raises(ValueError, match="gibt es schon"):
+    with pytest.raises(ValueError, match="already exists"):
         S.write_preset("process", "test ä", STANDARD, {"wall_loops": 5})
     with pytest.raises(ValueError):
         S.write_preset("process", "..\\..\\x", STANDARD, {"wall_loops": 5})

@@ -15,7 +15,8 @@ your printer over the local network and, only if you allow it, start and control
 
 > **Beta. Use at your own risk and stay near the printer.** See [what has been tested](#what-has-been-tested).
 
-Tool descriptions and messages are currently in German. Claude still answers in your language.
+Tools, settings and messages are in English. Claude still answers in your language. The confirmation windows on the PC
+are in German on a German Windows and in English everywhere else.
 
 ## Example
 
@@ -95,13 +96,13 @@ Everything is **off by default**, and Claude has no tool to switch it on:
 
 | Extension setting | Variable | Effect when `true` |
 |---|---|---|
-| Start prints | `BAMBU_ALLOW_PRINT` | A window on the PC asks before every start |
-| Start without asking | `BAMBU_PRINT_WITHOUT_ASKING` | Only for files this session sliced itself |
+| Allow starting prints | `BAMBU_ALLOW_PRINT` | A window on the PC asks before every start |
+| Start prints without asking | `BAMBU_PRINT_WITHOUT_ASKING` | Only for files this session sliced itself |
 | … after a finished print | `BAMBU_PRINT_AFTER_FINISH` | **Risky:** the old part may still be on the plate |
 | … despite warnings | `BAMBU_PRINT_DESPITE_WARNINGS` | Otherwise it asks |
-| Control | `BAMBU_ALLOW_CONTROL` | Pause, resume, light, speed |
-| Stop, skip parts | `BAMBU_ALLOW_STOP` | Separate switch |
-| Control without asking | `BAMBU_CONTROL_WITHOUT_ASKING` | Resume, stop and skip without the window |
+| Allow controlling the printer | `BAMBU_ALLOW_CONTROL` | Pause, resume, light, speed |
+| Allow stopping prints or single parts | `BAMBU_ALLOW_STOP` | Separate switch |
+| Resume, stop and skip without asking | `BAMBU_CONTROL_WITHOUT_ASKING` | Resume, stop and skip without the window |
 
 `BAMBU_MAX_AUTO_HOURS` (such as `4`) and `BAMBU_QUIET_HOURS` (such as `22:00-07:00`) limit automatic starts further.
 

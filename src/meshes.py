@@ -37,7 +37,7 @@ class Mesh:
             else:
                 self.points = [tuple(map(float, m.groups())) for m in _VERTEX.finditer(data)]
         if len(self.points) < 3 or not all(math.isfinite(c) for p in self.points for c in p):
-            raise ValueError(f"{path.name} enthält kein lesbares Modell.")
+            raise ValueError(f"{path.name} contains no readable model.")
 
     def transform(self, scale: Point, rotate: Point) -> None:
         """Skaliert und dreht um X, dann Y, dann Z (Grad)."""

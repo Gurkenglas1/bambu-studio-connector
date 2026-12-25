@@ -1,9 +1,9 @@
 {
   "manifest_version": "0.4",
   "name": "bambu-studio-connector",
-  "display_name": "Bambu Studio (inoffiziell, Beta)",
-  "version": "1.7.0-beta.1",
-  "description": "Modelle mit Bambu Studio slicen, Drucker im LAN abfragen und, wenn du es freigibst, Drucke starten und steuern.",
+  "display_name": "Bambu Studio (unofficial, beta)",
+  "version": "1.7.0-beta.2",
+  "description": "Slice models with Bambu Studio, check printers on the local network and, if you allow it, start and control prints.",
   "author": {
     "name": "bambu-studio-connector contributors"
   },
@@ -39,175 +39,175 @@
   "tools": [
     {
       "name": "studio_info",
-      "description": "Installation und aktuelle Profile anzeigen"
+      "description": "Show installation and current presets"
     },
     {
       "name": "list_presets",
-      "description": "Profile auflisten"
+      "description": "List presets"
     },
     {
       "name": "show_preset",
-      "description": "Wirksame Profilwerte anzeigen"
+      "description": "Show effective preset values"
     },
     {
       "name": "slice_model",
-      "description": "Modell slicen"
+      "description": "Slice a model"
     },
     {
       "name": "save_preset",
-      "description": "Neues eigenes Profil speichern"
+      "description": "Save a new user preset"
     },
     {
       "name": "inspect_3mf",
-      "description": "3MF-Datei auswerten"
+      "description": "Read a 3MF file"
     },
     {
       "name": "open_in_bambu_studio",
-      "description": "Datei in Bambu Studio öffnen"
+      "description": "Open a file in Bambu Studio"
     },
     {
       "name": "printer_status",
-      "description": "Druckerstatus im LAN lesen"
+      "description": "Read printer status on the local network"
     },
     {
       "name": "slice_plates",
-      "description": "Mehrere Modelle und Platten slicen, mit Einstellungen je Objekt"
+      "description": "Slice several models and plates, with settings per object"
     },
     {
       "name": "preview_3mf",
-      "description": "Vorschaubild einer Platte zeigen"
+      "description": "Show the preview image of a plate"
     },
     {
       "name": "compare_variants",
-      "description": "Varianten nach Zeit, Gewicht und Kosten vergleichen"
+      "description": "Compare variants by time, weight and cost"
     },
     {
       "name": "inspect_model",
-      "description": "Modell vor dem Slicen prüfen"
+      "description": "Check a model before slicing"
     },
     {
       "name": "find_orientation",
-      "description": "Beste Druckausrichtung suchen"
+      "description": "Find the best print orientation"
     },
     {
       "name": "check_print_ready",
-      "description": "Geslicte Datei mit dem Drucker abgleichen"
+      "description": "Compare a sliced file with the printer"
     },
     {
       "name": "camera_snapshot",
-      "description": "Kamerabild des Druckers zeigen"
+      "description": "Show an image from the printer camera"
     },
     {
       "name": "start_print",
-      "description": "Geslicte Datei drucken (nur nach Freigabe)"
+      "description": "Print a sliced file (only if allowed)"
     },
     {
       "name": "control_printer",
-      "description": "Pause, Fortsetzen, Abbrechen, Licht, Tempo (nur nach Freigabe)"
+      "description": "Pause, resume, stop, light, speed (only if allowed)"
     },
     {
       "name": "printing_parts",
-      "description": "Teile des laufenden Drucks auflisten"
+      "description": "List the parts of the running print"
     },
     {
       "name": "skip_printing_parts",
-      "description": "Einzelne Teile überspringen (nur nach Freigabe)"
+      "description": "Skip single parts (only if allowed)"
     },
     {
       "name": "test_printer_connection",
-      "description": "Druckerzugang Schritt für Schritt prüfen"
+      "description": "Check printer access step by step"
     }
   ],
   "user_config": {
     "studio_exe": {
       "type": "string",
-      "title": "Pfad zu bambu-studio.exe",
-      "description": "Leer lassen für die automatische Suche.",
+      "title": "Path to bambu-studio.exe",
+      "description": "Leave empty to find it automatically.",
       "required": false,
       "default": ""
     },
     "printer_host": {
       "type": "string",
-      "title": "IP-Adresse des Druckers",
-      "description": "Optional, für alles direkt am Drucker. Mehrere Drucker mit Komma trennen, überall in derselben Reihenfolge.",
+      "title": "IP address of the printer",
+      "description": "Optional, for everything done directly at the printer. Separate several printers with commas, always in the same order.",
       "required": false,
       "default": ""
     },
     "printer_serial": {
       "type": "string",
-      "title": "Seriennummer des Druckers",
-      "description": "Optional. Daran erkennt der Konnektor auch das Modell. Mehrere Drucker mit Komma trennen, überall in derselben Reihenfolge.",
+      "title": "Serial number of the printer",
+      "description": "Optional. It also tells the connector the model. Separate several printers with commas, always in the same order.",
       "required": false,
       "default": ""
     },
     "printer_access_code": {
       "type": "string",
-      "title": "LAN-Zugangscode",
-      "description": "Optional. Steht am Drucker in den Netzwerkeinstellungen. Mehrere Drucker mit Komma trennen, überall in derselben Reihenfolge.",
+      "title": "LAN access code",
+      "description": "Optional. Shown at the printer in the network settings. Separate several printers with commas, always in the same order.",
       "sensitive": true,
       "required": false,
       "default": ""
     },
     "allow_print": {
       "type": "boolean",
-      "title": "Drucke starten erlauben",
-      "description": "Aus: Claude kann nichts drucken. An: Claude darf Drucke starten, fragt aber vorher mit einem Fenster an diesem PC nach. Am Drucker muss der Entwicklermodus an sein.",
+      "title": "Allow starting prints",
+      "description": "Off: Claude cannot print anything. On: Claude may start prints, but a window on this PC asks first. Developer Mode must be on at the printer.",
       "required": false,
       "default": false
     },
     "print_without_asking": {
       "type": "boolean",
-      "title": "Drucke ohne Rückfrage starten",
-      "description": "Nur für Dateien, die der Konnektor in dieser Sitzung selbst geslict hat. Die Platte muss leer sein, das kann niemand automatisch prüfen.",
+      "title": "Start prints without asking",
+      "description": "Only for files the connector sliced itself in this session. The plate must be empty; nothing can check that automatically.",
       "required": false,
       "default": false
     },
     "print_after_finish": {
       "type": "boolean",
-      "title": "Automatik auch nach einem fertigen Druck",
-      "description": "Gefährlich, wenn das letzte Teil noch auf der Platte liegt: Der Druckkopf kann dagegenfahren. Aus: Dann wird nachgefragt.",
+      "title": "Start without asking after a finished print",
+      "description": "Dangerous if the last part is still on the plate: the print head can crash into it. Off: it asks.",
       "required": false,
       "default": false
     },
     "print_despite_warnings": {
       "type": "boolean",
-      "title": "Automatik auch bei Warnungen",
-      "description": "Zum Beispiel bei abweichender Farbe, unbekannter Restmenge oder Meldungen des Druckers. Aus: Dann wird nachgefragt.",
+      "title": "Start without asking despite warnings",
+      "description": "For example a different colour, an unknown amount left or messages from the printer. Off: it asks.",
       "required": false,
       "default": false
     },
     "allow_control": {
       "type": "boolean",
-      "title": "Drucker steuern erlauben",
-      "description": "Pause, Fortsetzen, Licht und Drucktempo.",
+      "title": "Allow controlling the printer",
+      "description": "Pause, resume, light and print speed.",
       "required": false,
       "default": false
     },
     "allow_stop": {
       "type": "boolean",
-      "title": "Drucke oder einzelne Teile abbrechen erlauben",
-      "description": "Abgebrochene Drucke und übersprungene Teile lassen sich nicht fortsetzen. Einen noch nicht gestarteten Druck kann Claude immer verwerfen.",
+      "title": "Allow stopping prints or single parts",
+      "description": "Stopped prints and skipped parts cannot be resumed. Claude can always discard a print that has not started yet.",
       "required": false,
       "default": false
     },
     "control_without_asking": {
       "type": "boolean",
-      "title": "Fortsetzen, Abbrechen und Überspringen ohne Rückfrage",
-      "description": "Aus: Vorher erscheint ein Fenster an diesem PC.",
+      "title": "Resume, stop and skip without asking",
+      "description": "Off: a window on this PC asks first.",
       "required": false,
       "default": false
     },
     "max_auto_hours": {
       "type": "string",
-      "title": "Längster Druck ohne Rückfrage (Stunden)",
-      "description": "Leer: keine Grenze. Längere Drucke fragen nach.",
+      "title": "Longest print without asking (hours)",
+      "description": "Empty: no limit. It asks for longer prints.",
       "required": false,
       "default": ""
     },
     "quiet_hours": {
       "type": "string",
-      "title": "Ruhezeit ohne automatischen Start",
-      "description": "Zum Beispiel 22:00-07:00. In dieser Zeit wird nachgefragt. Leer: keine Ruhezeit.",
+      "title": "Quiet hours without automatic start",
+      "description": "For example 22:00-07:00. It asks during this time. Empty: no quiet hours.",
       "required": false,
       "default": ""
     }

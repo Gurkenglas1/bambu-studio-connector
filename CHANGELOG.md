@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0-beta.2 (2026-12-25)
+
+- Tools, settings and messages are now in English
+- Confirmation windows and printer messages follow the language of Windows (German or English)
+- Spools are now called "AMS 0 slot 1" and "external spool" instead of "AMS 0 Fach 1" and "externe Spule"
+
 ## 1.7.0-beta.1 (2026-12-25)
 
 First public version.

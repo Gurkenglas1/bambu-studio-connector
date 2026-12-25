@@ -14,16 +14,42 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+# ---------- Sprache ----------
+# Alles für Claude ist Englisch. Fenster am PC und Druckermeldungen folgen der Sprache von Windows.
+
+class Both(str):
+    """Englischer Text, der seine deutsche Fassung für das Rückfrage-Fenster mitführt."""
+    de: str
+
+
+def both(en: str, de: str) -> Both:
+    text = Both(en)
+    text.de = de
+    return text
+
+
+def german() -> bool:
+    return ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x07
+
+
+def own_language(text: str) -> str:
+    return text.de if isinstance(text, Both) and german() else str(text)
+
+
+def say(en: str, de: str) -> str:
+    return de if german() else en
+
+
 # ---------- Freigaben (nur in den Einstellungen des Konnektors änderbar) ----------
 
 SWITCHES = {
-    "allow_print": "Drucke starten",
-    "print_without_asking": "Drucke ohne Rückfrage starten",
-    "print_despite_warnings": "auch bei Warnungen ohne Rückfrage starten",
-    "print_after_finish": "nach einem fertigen Druck ohne Rückfrage weiterdrucken",
-    "allow_control": "Pause, Fortsetzen, Licht und Tempo",
-    "allow_stop": "Drucke oder einzelne Teile abbrechen",
-    "control_without_asking": "Fortsetzen, Abbrechen und Überspringen ohne Rückfrage",
+    "allow_print": "Allow starting prints",
+    "print_without_asking": "Start prints without asking",
+    "print_despite_warnings": "Start without asking despite warnings",
+    "print_after_finish": "Start without asking after a finished print",
+    "allow_control": "Allow controlling the printer",
+    "allow_stop": "Allow stopping prints or single parts",
+    "control_without_asking": "Resume, stop and skip without asking",
 }
 
 
@@ -33,7 +59,7 @@ def read_switches(env: Callable[[str], str]) -> dict[str, Any]:
     try:
         out["max_auto_hours"] = float(hours) if hours else 0.0
     except ValueError:
-        raise ValueError("Einstellung „Längster Druck ohne Rückfrage“ ist keine Zahl.") from None
+        raise ValueError("The setting 'Longest print without asking' is not a number.") from None
     out["quiet_hours"] = env("BAMBU_QUIET_HOURS")
     in_quiet_hours(out["quiet_hours"], datetime.now())  # Tippfehler sofort melden
     return out
@@ -44,7 +70,7 @@ def in_quiet_hours(text: str, now: datetime) -> bool:
         return False
     m = re.fullmatch(r"\s*(\d{1,2})(?::(\d\d))?\s*[-–]\s*(\d{1,2})(?::(\d\d))?\s*", text)
     if not m or int(m[1]) > 24 or int(m[3]) > 24 or int(m[2] or 0) > 59 or int(m[4] or 0) > 59:
-        raise ValueError("Einstellung „Ruhezeit“ bitte wie 22:00-07:00 schreiben.")
+        raise ValueError("Please write the setting 'Quiet hours' like 22:00-07:00.")
     start, end = int(m[1]) * 60 + int(m[2] or 0), int(m[3]) * 60 + int(m[4] or 0)
     minute = now.hour * 60 + now.minute
     return start <= minute < end if start <= end else minute >= start or minute < end
@@ -54,19 +80,21 @@ def reasons_to_ask(switches: dict[str, Any], check: dict[str, Any], state: str, 
                    now: datetime) -> list[str]:
     """Warum trotz Automatik ein Mensch gefragt wird. Leer heißt: Start ohne Rückfrage erlaubt."""
     if not switches["print_without_asking"]:
-        return ["Rückfrage ist eingeschaltet"]
+        return [both("asking is switched on", "Rückfrage ist eingeschaltet")]
     out = []
     if not own_file:
-        out.append("Datei wurde nicht in dieser Sitzung vom Konnektor geslict")
+        out.append(both("the connector did not slice this file in this session",
+                        "Datei wurde nicht in dieser Sitzung vom Konnektor geslict"))
     if check["warnings"] and not switches["print_despite_warnings"]:
-        out.append("es gibt Warnungen")
+        out.append(both("there are warnings", "es gibt Warnungen"))
     if state != "IDLE" and not switches["print_after_finish"]:
-        out.append("der letzte Druck liegt vielleicht noch auf der Platte")
+        out.append(both("the last print may still be on the plate",
+                        "der letzte Druck liegt vielleicht noch auf der Platte"))
     limit = switches["max_auto_hours"]
     if limit > 0 and check["print_time_minutes"] > limit * 60:
-        out.append(f"Druck dauert länger als {limit:g} Stunden")
+        out.append(both(f"the print takes longer than {limit:g} hours", f"Druck dauert länger als {limit:g} Stunden"))
     if in_quiet_hours(switches["quiet_hours"], now):
-        out.append("es ist Ruhezeit")
+        out.append(both("it is quiet hours", "es ist Ruhezeit"))
     return out
 
 
@@ -75,7 +103,8 @@ def ask_user(text: str, seconds: int = 120) -> bool:
     yes_no, warning, default_no, topmost, foreground = 0x4, 0x30, 0x100, 0x40000, 0x10000
     box = ctypes.windll.user32.MessageBoxTimeoutW
     box.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint, ctypes.c_ushort, ctypes.c_uint]
-    return box(None, text, "Bambu-Konnektor für Claude", yes_no | warning | default_no | topmost | foreground,
+    return box(None, text, say("Bambu connector for Claude", "Bambu-Konnektor für Claude"),
+               yes_no | warning | default_no | topmost | foreground,
                0, seconds * 1000) == 6
 
 
@@ -92,7 +121,7 @@ class PrinterFtp(ftplib.FTP_TLS):
         sock = self.context.wrap_socket(sock, session=session)
         if not self._trusted(sock):
             sock.close()
-            raise RuntimeError("Das Zertifikat des Geräts passt nicht zur eingetragenen Seriennummer.")
+            raise RuntimeError("The device's certificate does not match the serial number you entered.")
         return sock
 
     @property
@@ -156,12 +185,12 @@ def storage(host: str, code: str, context: ssl.SSLContext, trusted: Callable[[An
         yield ftp
     except ftplib.error_perm as e:
         if str(e).startswith("530"):
-            raise RuntimeError("Der Drucker lehnt den Zugangscode für die Dateiübertragung ab.") from None
-        raise RuntimeError(f"Der Drucker nimmt die Datei nicht an ({e}). Meist fehlt der USB-Stick oder die "
-                           "SD-Karte im Drucker, oder sie ist voll.") from None
+            raise RuntimeError("The printer refuses the access code for the file transfer.") from None
+        raise RuntimeError(f"The printer does not accept the file ({e}). Usually the USB stick or SD card is "
+                           "missing in the printer, or it is full.") from None
     except (OSError, EOFError, ftplib.Error) as e:
-        raise RuntimeError(f"Dateiübertragung fehlgeschlagen: {e}. Entwicklermodus am Drucker und "
-                           "USB-Stick oder SD-Karte prüfen.") from None
+        raise RuntimeError(f"File transfer failed: {e}. Check Developer Mode at the printer and the "
+                           "USB stick or SD card.") from None
     finally:
         ftp.close()
 
@@ -172,8 +201,8 @@ def upload(host: str, code: str, context: ssl.SSLContext, trusted: Callable[[Any
         ftp.upload(path, name)
         size = ftp.remote_size(name)
     if size != path.stat().st_size:
-        raise RuntimeError(f"Die Datei kam nicht vollständig an ({size} statt {path.stat().st_size} Bytes). "
-                           "Es wurde nichts gestartet.")
+        raise RuntimeError(f"The file did not arrive completely ({size} instead of {path.stat().st_size} bytes). "
+                           "Nothing was started.")
 
 
 def check_storage(host: str, code: str, context: ssl.SSLContext, trusted: Callable[[Any], bool], write: bool) -> None:
@@ -185,18 +214,18 @@ def check_storage(host: str, code: str, context: ssl.SSLContext, trusted: Callab
             return
         with tempfile.TemporaryDirectory(prefix="bambu-mcp-") as tmp:
             f = Path(tmp) / name
-            f.write_text("Test des Bambu-Konnektors, kann geloescht werden.", encoding="utf-8")
+            f.write_text("Test by the Bambu connector, can be deleted.", encoding="utf-8")
             ftp.upload(f, name)
             size, expected = ftp.remote_size(name), f.stat().st_size
         ftp.delete(name)
     if size != expected:
-        raise RuntimeError("Die Testdatei kam nicht vollständig an. USB-Stick oder SD-Karte prüfen.")
+        raise RuntimeError("The test file did not arrive completely. Check the USB stick or SD card.")
 
 
 def remote_name(path: Path) -> str:
     """Eindeutiger, einfacher Name; ein vorhandener Druck auf dem Drucker wird nie überschrieben."""
     stem = re.sub(r"(\.gcode)?\.3mf$", "", path.name, flags=re.I)
-    stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_")[:40] or "druck"
+    stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_")[:40] or "print"
     return f"{stem}_{time.strftime('%m%d-%H%M%S')}.gcode.3mf"
 
 
