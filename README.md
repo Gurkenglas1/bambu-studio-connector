@@ -1,6 +1,11 @@
 # Bambu Studio connector for Claude (unofficial, beta)
 
-[Deutsch](README.de.md)
+[Deutsch](README.de.md) · **[Download](https://github.com/Gurkenglas1/bambu-studio-connector/releases)** · [Install](#install) · [Report a problem](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new/choose)
+
+[![Check](https://github.com/Gurkenglas1/bambu-studio-connector/actions/workflows/check.yml/badge.svg)](https://github.com/Gurkenglas1/bambu-studio-connector/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/Gurkenglas1/bambu-studio-connector?include_prereleases)](https://github.com/Gurkenglas1/bambu-studio-connector/releases)
+[![MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+![Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
 
 A local MCP server that lets Claude slice models with **your installed Bambu Studio** and your own profiles, check
 your printer over the local network and, only if you allow it, start and control prints.
@@ -11,6 +16,26 @@ your printer over the local network and, only if you allow it, start and control
 > **Beta. Use at your own risk and stay near the printer.** See [what has been tested](#what-has-been-tested).
 
 Tool descriptions and messages are currently in German. Claude still answers in your language.
+
+## Example
+
+<img src="docs/example.png" alt="Shelf bracket in the preview made by Bambu Studio" width="230" align="right">
+
+> **You:** Compare 15 % and 30 % infill for bracket.stl, and 30 % with 4 walls.
+
+| Variant | Time | Filament |
+|---|---|---|
+| 15 % infill | 34 min | 15.1 g |
+| 30 % infill | 35 min | 17.6 g |
+| 30 % infill, 4 walls | 37 min | 21.7 g |
+
+Real results from the connector: X2D, 0.4 mm nozzle, Bambu PLA Basic, 0.20 mm Standard. More things to ask:
+
+- "Slice C:\models\holder.stl with my PETG profile and 30 % infill."
+- "Put 4 holders and 2 lids on one plate, the holders with 5 walls."
+- "Pause at 12 mm so I can insert magnets."
+- "Save my print profile with 4 walls as a new profile called Strong."
+- "Does this file match what is loaded in the printer?"
 
 ## What it does
 
@@ -55,7 +80,7 @@ required Python packages. Use only one of the two ways.
 
 If Bambu Studio is not in the usual program folder, set its path in the extension settings or as `BAMBU_STUDIO_EXE`.
 
-Then try: *"Show my Bambu profiles"* or *"Slice C:\models\holder.stl with 30 % infill"*.
+Then ask Claude: *"Show my Bambu profiles."*
 
 ## Printer access (optional)
 
@@ -103,7 +128,7 @@ needs a USB stick or SD card. H2C, H3C and P3C change nozzles themselves; start 
 | Camera image | – | both camera types | **no** |
 | Cloud sync of saved profiles | **no** | – | – |
 
-Reports from other printers are very welcome.
+Tested it on yours? Please send a [printer report](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new?template=printer_report.yml).
 
 ## Development
 
@@ -111,7 +136,9 @@ Reports from other printers are very welcome.
     uv run --no-project build.py  # writes bambu-studio.mcpb
 
 The tests use a temporary data folder and a simulated printer on 127.0.0.1 (ports 322, 990, 6000 and 8883). They do
-not touch your profiles or your printer.
+not touch your profiles or your printer. The automatic check on GitHub has no Bambu Studio and skips most of them.
+
+See also [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and [Changelog](CHANGELOG.md).
 
 ## Licence and credits
 

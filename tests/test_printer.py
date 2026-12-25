@@ -328,7 +328,7 @@ def test_status_shows_error_text_and_external_spool(printer, profiles):
     assert len(status["ams_trays"]) == 3
 
 
-def test_unknown_error_code_is_still_shown():
+def test_unknown_error_code_is_still_shown(studio):
     assert S.hms_messages({"print_error": 0x0FFF1234}, "ZZZ") == ["ohne Text (Druckfehler 0FFF-1234)"]
 
 

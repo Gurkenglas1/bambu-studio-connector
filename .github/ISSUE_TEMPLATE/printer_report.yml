@@ -1,0 +1,32 @@
+name: Printer report / Drucker getestet
+description: Tell us what worked on your printer. / Sag uns, was mit deinem Drucker geklappt hat.
+title: "Tested: "
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please stay near the printer while testing. Never post access code, serial number or IP address.
+        Bitte beim Testen am Drucker bleiben. Nie Zugangscode, Seriennummer oder IP-Adresse posten.
+  - type: input
+    id: printer
+    attributes:
+      label: Printer model and firmware / Druckermodell und Firmware
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: This worked / Das hat geklappt
+      options:
+        - label: Slicing and printing the file / Slicen und die Datei drucken
+        - label: Printer status and connection test / Druckerstatus und Verbindungstest
+        - label: Camera image / Kamerabild
+        - label: Starting a print / Druck starten
+        - label: Pause, resume, speed / Pause, Fortsetzen, Tempo
+        - label: Stop / Abbrechen
+        - label: Skipping a part / Teil überspringen
+  - type: textarea
+    id: notes
+    attributes:
+      label: What did not work, anything else? / Was ging nicht, sonst noch etwas?

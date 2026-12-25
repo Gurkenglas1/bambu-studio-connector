@@ -1,0 +1,40 @@
+name: Bug report / Fehler melden
+description: Something does not work. English or German. / Etwas funktioniert nicht. Deutsch oder Englisch.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never post your LAN access code, serial number or IP address.** Remove them from messages and screenshots.
+        **Nie Zugangscode, Seriennummer oder IP-Adresse posten.** Bitte aus Meldungen und Bildern entfernen.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Was ist passiert, was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you ask Claude, and what was the message? / Was hast du Claude gefragt, was kam als Meldung?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Connector and Bambu Studio version / Version von Konnektor und Bambu Studio
+      placeholder: 1.7.0-beta.1, Bambu Studio 2.9.2
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer model / Druckermodell
+      placeholder: X2D, 0.4 mm
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data / Private Daten
+      options:
+        - label: No access code, serial number or IP address is included. / Zugangscode, Seriennummer und IP-Adresse sind nicht enthalten.
+          required: true

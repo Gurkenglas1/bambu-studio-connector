@@ -1,6 +1,11 @@
 # Bambu-Studio-Konnektor für Claude (inoffiziell, Beta)
 
-[English](README.md)
+[English](README.md) · **[Herunterladen](https://github.com/Gurkenglas1/bambu-studio-connector/releases)** · [Installieren](#installieren) · [Fehler melden](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new/choose)
+
+[![Check](https://github.com/Gurkenglas1/bambu-studio-connector/actions/workflows/check.yml/badge.svg)](https://github.com/Gurkenglas1/bambu-studio-connector/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/Gurkenglas1/bambu-studio-connector?include_prereleases)](https://github.com/Gurkenglas1/bambu-studio-connector/releases)
+[![MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+![Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
 
 Ein lokaler MCP-Server. Claude slict damit Modelle mit **deinem installierten Bambu Studio** und deinen eigenen
 Profilen, fragt den Drucker im Heimnetz ab und kann, nur wenn du es erlaubst, Drucke starten und steuern.
@@ -11,6 +16,18 @@ Profilen, fragt den Drucker im Heimnetz ab und kann, nur wenn du es erlaubst, Dr
 > **Beta. Benutzung auf eigene Gefahr, bleib beim Drucker.** Siehe [Teststand](#teststand).
 
 ## Beispiele
+
+<img src="docs/example.png" alt="Regalwinkel in der Vorschau von Bambu Studio" width="230" align="right">
+
+> **Du:** Vergleiche bei bracket.stl 15 % und 30 % Infill, und 30 % mit 4 Wänden.
+
+| Variante | Zeit | Filament |
+|---|---|---|
+| 15 % Infill | 34 min | 15,1 g |
+| 30 % Infill | 35 min | 17,6 g |
+| 30 % Infill, 4 Wände | 37 min | 21,7 g |
+
+Echte Ergebnisse des Konnektors: X2D, 0,4-mm-Düse, Bambu PLA Basic, 0.20mm Standard. Das kannst du auch fragen:
 
 - „Slice C:\Modelle\halter.stl mit meinem PETG-Profil und 30 % Infill.“
 - „Leg 4 Halter und 2 Deckel auf eine Platte, die Halter mit 5 Wänden.“
@@ -108,7 +125,7 @@ USB-Stick oder eine SD-Karte. H2C, H3C und P3C wechseln Düsen selbst; dort übe
 | Kamerabild | – | beide Kameraarten | **nein** |
 | Cloud-Abgleich gespeicherter Profile | **nein** | – | – |
 
-Rückmeldungen zu anderen Druckern sind sehr willkommen.
+Mit deinem Drucker getestet? Schick bitte einen [Bericht](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new?template=printer_report.yml).
 
 ## Entwicklung
 
@@ -116,7 +133,10 @@ Rückmeldungen zu anderen Druckern sind sehr willkommen.
     uv run --no-project build.py  # schreibt bambu-studio.mcpb
 
 Die Tests benutzen einen eigenen Datenordner und einen simulierten Drucker auf 127.0.0.1 (Ports 322, 990, 6000, 8883).
-Eigene Profile und echte Drucker bleiben unberührt.
+Eigene Profile und echte Drucker bleiben unberührt. Die automatische Prüfung auf GitHub hat kein Bambu Studio und
+überspringt die meisten Tests.
+
+Siehe auch [Mitmachen](CONTRIBUTING.md), [Sicherheit](SECURITY.md) und [Änderungen](CHANGELOG.md) (englisch).
 
 ## Lizenz und Quellen
 
