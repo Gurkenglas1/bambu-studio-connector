@@ -1,0 +1,122 @@
+# Bambu Studio connector for Claude (unofficial, beta)
+
+[Deutsch](README.de.md)
+
+A local MCP server that lets Claude slice models with **your installed Bambu Studio** and your own profiles, check
+your printer over the local network and, only if you allow it, start and control prints.
+
+> **Not affiliated with, endorsed by or supported by Bambu Lab.** "Bambu Studio" and "Bambu Lab" are names of their
+> respective owner and are used here only to say what this works with.
+
+> **Beta. Use at your own risk and stay near the printer.** See [what has been tested](#what-has-been-tested).
+
+Tool descriptions and messages are currently in German. Claude still answers in your language.
+
+## What it does
+
+- Slice STL, OBJ, STEP and 3MF; change almost any print or filament setting for one slice
+- Several models, copies and plates; settings per object or height range; modifiers, cut-outs, support blockers
+- Pauses and filament changes at a given height
+- Check models (size, holes, overhangs), find a good orientation, compare variants by time, weight and cost
+- Save new profiles. Existing ones are never overwritten
+- Printer status, loaded spools, plain-text error messages, camera image, "does this file match what is loaded?"
+- Optional: start prints, pause, resume, stop, change speed, skip single parts
+
+Bambu Studio's command line silently ignores inherited profile values. This connector resolves the profiles itself, so
+the result matches what you selected.
+
+## Requirements
+
+- Windows
+- [Bambu Studio](https://bambulab.com/en/download/studio), started at least once. Developed with 2.9.2
+- [uv](https://docs.astral.sh/uv/): `winget install astral-sh.uv`
+
+## Install
+
+**As an extension.** Build the package with `uv run --no-project build.py` or take `bambu-studio.mcpb` from a release. In Claude
+Desktop open Settings → Extensions → Advanced settings → Install extension and choose the file. Double-clicking only
+works if Windows has linked `.mcpb` files to Claude.
+
+**Or by configuration file.** Put this folder in a permanent place and add this to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "bambu-studio": {
+      "command": "uv",
+      "args": ["run", "--directory", "C:\\path\\to\\bambu-studio-connector", "src/server.py"]
+    }
+  }
+}
+```
+
+If `uv` is not found, use its full path. Quit Claude completely and start it again. The first start downloads the
+required Python packages. Use only one of the two ways.
+
+If Bambu Studio is not in the usual program folder, set its path in the extension settings or as `BAMBU_STUDIO_EXE`.
+
+Then try: *"Show my Bambu profiles"* or *"Slice C:\models\holder.stl with 30 % infill"*.
+
+## Printer access (optional)
+
+Slicing needs none of this. For status and camera enter IP address, serial number and LAN access code in the extension
+settings, or as `BAMBU_HOST`, `BAMBU_SERIAL` and `BAMBU_ACCESS_CODE` in the `env` section of the configuration file.
+Separate several printers with commas, always in the same order. The camera also needs the LAN live view switched on at
+the printer. Never post your access code in a chat or an issue. In the configuration file it is stored as plain text.
+
+### Starting and controlling prints
+
+Everything is **off by default**, and Claude has no tool to switch it on:
+
+| Extension setting | Variable | Effect when `true` |
+|---|---|---|
+| Start prints | `BAMBU_ALLOW_PRINT` | A window on the PC asks before every start |
+| Start without asking | `BAMBU_PRINT_WITHOUT_ASKING` | Only for files this session sliced itself |
+| … after a finished print | `BAMBU_PRINT_AFTER_FINISH` | **Risky:** the old part may still be on the plate |
+| … despite warnings | `BAMBU_PRINT_DESPITE_WARNINGS` | Otherwise it asks |
+| Control | `BAMBU_ALLOW_CONTROL` | Pause, resume, light, speed |
+| Stop, skip parts | `BAMBU_ALLOW_STOP` | Separate switch |
+| Control without asking | `BAMBU_CONTROL_WITHOUT_ASKING` | Resume, stop and skip without the window |
+
+`BAMBU_MAX_AUTO_HOURS` (such as `4`) and `BAMBU_QUIET_HOURS` (such as `22:00-07:00`) limit automatic starts further.
+
+With the configuration file, a Claude that may edit your files could change these values. The extension settings are the
+safer choice.
+
+The printer must be in LAN-only mode with Developer Mode, which **turns off the Bambu cloud and the Handy app**, and
+needs a USB stick or SD card. H2C, H3C and P3C change nozzles themselves; start those prints in Bambu Studio.
+
+## What stays locked
+
+- Moving, heating and free G-code on the printer
+- G-code, machine limits, build volume, collision sizes, nozzle size and post-processing scripts in profiles
+- Nozzle temperatures outside the filament's range, bed temperatures far from the profile, drying temperatures
+- Overwriting or deleting profiles, and Bambu Studio's own settings
+
+## What has been tested
+
+| | Bambu Studio 2.9.2, Windows 11 | Simulated printer | Real printer |
+|---|---|---|---|
+| Slicing | yes, all 16 Bambu models | – | one small single-colour print on an X2D |
+| Status, spools, connection test, pre-print check | – | yes | X2D |
+| Start, pause, stop, speed, skip parts | – | X2D, P1S | **no** |
+| Camera image | – | both camera types | **no** |
+| Cloud sync of saved profiles | **no** | – | – |
+
+Reports from other printers are very welcome.
+
+## Development
+
+    uv run --group dev pytest  # needs Windows and Bambu Studio; no printer
+    uv run --no-project build.py  # writes bambu-studio.mcpb
+
+The tests use a temporary data folder and a simulated printer on 127.0.0.1 (ports 322, 990, 6000 and 8883). They do
+not touch your profiles or your printer.
+
+## Licence and credits
+
+[MIT](LICENSE). The libraries used keep their own licences. Bambu Studio is a separate program (AGPL-3.0) and is not
+included. `src/extra_defaults.json` lists setting names and default values taken from its output. Printer
+communication builds on the public work of [OpenBambuAPI](https://github.com/Doridian/OpenBambuAPI),
+[bambu-lan](https://github.com/canndurmaz/bambu-lan) and
+[open-bamboo-networking](https://github.com/ClusterM/open-bamboo-networking).

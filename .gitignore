@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.mcpb
+*.gcode.3mf
+.env
+claude_desktop_config.json

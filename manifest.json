@@ -1,0 +1,223 @@
+{
+  "manifest_version": "0.4",
+  "name": "bambu-studio-connector",
+  "display_name": "Bambu Studio (inoffiziell, Beta)",
+  "version": "1.7.0-beta.1",
+  "description": "Modelle mit Bambu Studio slicen, Drucker im LAN abfragen und, wenn du es freigibst, Drucke starten und steuern.",
+  "author": {
+    "name": "bambu-studio-connector contributors"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "src/server.py"
+      ],
+      "env": {
+        "BAMBU_STUDIO_EXE": "${user_config.studio_exe}",
+        "BAMBU_HOST": "${user_config.printer_host}",
+        "BAMBU_SERIAL": "${user_config.printer_serial}",
+        "BAMBU_ACCESS_CODE": "${user_config.printer_access_code}",
+        "BAMBU_ALLOW_PRINT": "${user_config.allow_print}",
+        "BAMBU_PRINT_WITHOUT_ASKING": "${user_config.print_without_asking}",
+        "BAMBU_PRINT_AFTER_FINISH": "${user_config.print_after_finish}",
+        "BAMBU_PRINT_DESPITE_WARNINGS": "${user_config.print_despite_warnings}",
+        "BAMBU_ALLOW_CONTROL": "${user_config.allow_control}",
+        "BAMBU_ALLOW_STOP": "${user_config.allow_stop}",
+        "BAMBU_CONTROL_WITHOUT_ASKING": "${user_config.control_without_asking}",
+        "BAMBU_MAX_AUTO_HOURS": "${user_config.max_auto_hours}",
+        "BAMBU_QUIET_HOURS": "${user_config.quiet_hours}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "studio_info",
+      "description": "Installation und aktuelle Profile anzeigen"
+    },
+    {
+      "name": "list_presets",
+      "description": "Profile auflisten"
+    },
+    {
+      "name": "show_preset",
+      "description": "Wirksame Profilwerte anzeigen"
+    },
+    {
+      "name": "slice_model",
+      "description": "Modell slicen"
+    },
+    {
+      "name": "save_preset",
+      "description": "Neues eigenes Profil speichern"
+    },
+    {
+      "name": "inspect_3mf",
+      "description": "3MF-Datei auswerten"
+    },
+    {
+      "name": "open_in_bambu_studio",
+      "description": "Datei in Bambu Studio öffnen"
+    },
+    {
+      "name": "printer_status",
+      "description": "Druckerstatus im LAN lesen"
+    },
+    {
+      "name": "slice_plates",
+      "description": "Mehrere Modelle und Platten slicen, mit Einstellungen je Objekt"
+    },
+    {
+      "name": "preview_3mf",
+      "description": "Vorschaubild einer Platte zeigen"
+    },
+    {
+      "name": "compare_variants",
+      "description": "Varianten nach Zeit, Gewicht und Kosten vergleichen"
+    },
+    {
+      "name": "inspect_model",
+      "description": "Modell vor dem Slicen prüfen"
+    },
+    {
+      "name": "find_orientation",
+      "description": "Beste Druckausrichtung suchen"
+    },
+    {
+      "name": "check_print_ready",
+      "description": "Geslicte Datei mit dem Drucker abgleichen"
+    },
+    {
+      "name": "camera_snapshot",
+      "description": "Kamerabild des Druckers zeigen"
+    },
+    {
+      "name": "start_print",
+      "description": "Geslicte Datei drucken (nur nach Freigabe)"
+    },
+    {
+      "name": "control_printer",
+      "description": "Pause, Fortsetzen, Abbrechen, Licht, Tempo (nur nach Freigabe)"
+    },
+    {
+      "name": "printing_parts",
+      "description": "Teile des laufenden Drucks auflisten"
+    },
+    {
+      "name": "skip_printing_parts",
+      "description": "Einzelne Teile überspringen (nur nach Freigabe)"
+    },
+    {
+      "name": "test_printer_connection",
+      "description": "Druckerzugang Schritt für Schritt prüfen"
+    }
+  ],
+  "user_config": {
+    "studio_exe": {
+      "type": "string",
+      "title": "Pfad zu bambu-studio.exe",
+      "description": "Leer lassen für die automatische Suche.",
+      "required": false,
+      "default": ""
+    },
+    "printer_host": {
+      "type": "string",
+      "title": "IP-Adresse des Druckers",
+      "description": "Optional, für alles direkt am Drucker. Mehrere Drucker mit Komma trennen, überall in derselben Reihenfolge.",
+      "required": false,
+      "default": ""
+    },
+    "printer_serial": {
+      "type": "string",
+      "title": "Seriennummer des Druckers",
+      "description": "Optional. Daran erkennt der Konnektor auch das Modell. Mehrere Drucker mit Komma trennen, überall in derselben Reihenfolge.",
+      "required": false,
+      "default": ""
+    },
+    "printer_access_code": {
+      "type": "string",
+      "title": "LAN-Zugangscode",
+      "description": "Optional. Steht am Drucker in den Netzwerkeinstellungen. Mehrere Drucker mit Komma trennen, überall in derselben Reihenfolge.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    },
+    "allow_print": {
+      "type": "boolean",
+      "title": "Drucke starten erlauben",
+      "description": "Aus: Claude kann nichts drucken. An: Claude darf Drucke starten, fragt aber vorher mit einem Fenster an diesem PC nach. Am Drucker muss der Entwicklermodus an sein.",
+      "required": false,
+      "default": false
+    },
+    "print_without_asking": {
+      "type": "boolean",
+      "title": "Drucke ohne Rückfrage starten",
+      "description": "Nur für Dateien, die der Konnektor in dieser Sitzung selbst geslict hat. Die Platte muss leer sein, das kann niemand automatisch prüfen.",
+      "required": false,
+      "default": false
+    },
+    "print_after_finish": {
+      "type": "boolean",
+      "title": "Automatik auch nach einem fertigen Druck",
+      "description": "Gefährlich, wenn das letzte Teil noch auf der Platte liegt: Der Druckkopf kann dagegenfahren. Aus: Dann wird nachgefragt.",
+      "required": false,
+      "default": false
+    },
+    "print_despite_warnings": {
+      "type": "boolean",
+      "title": "Automatik auch bei Warnungen",
+      "description": "Zum Beispiel bei abweichender Farbe, unbekannter Restmenge oder Meldungen des Druckers. Aus: Dann wird nachgefragt.",
+      "required": false,
+      "default": false
+    },
+    "allow_control": {
+      "type": "boolean",
+      "title": "Drucker steuern erlauben",
+      "description": "Pause, Fortsetzen, Licht und Drucktempo.",
+      "required": false,
+      "default": false
+    },
+    "allow_stop": {
+      "type": "boolean",
+      "title": "Drucke oder einzelne Teile abbrechen erlauben",
+      "description": "Abgebrochene Drucke und übersprungene Teile lassen sich nicht fortsetzen. Einen noch nicht gestarteten Druck kann Claude immer verwerfen.",
+      "required": false,
+      "default": false
+    },
+    "control_without_asking": {
+      "type": "boolean",
+      "title": "Fortsetzen, Abbrechen und Überspringen ohne Rückfrage",
+      "description": "Aus: Vorher erscheint ein Fenster an diesem PC.",
+      "required": false,
+      "default": false
+    },
+    "max_auto_hours": {
+      "type": "string",
+      "title": "Längster Druck ohne Rückfrage (Stunden)",
+      "description": "Leer: keine Grenze. Längere Drucke fragen nach.",
+      "required": false,
+      "default": ""
+    },
+    "quiet_hours": {
+      "type": "string",
+      "title": "Ruhezeit ohne automatischen Start",
+      "description": "Zum Beispiel 22:00-07:00. In dieser Zeit wird nachgefragt. Leer: keine Ruhezeit.",
+      "required": false,
+      "default": ""
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.11,<3.14"
+    }
+  }
+}

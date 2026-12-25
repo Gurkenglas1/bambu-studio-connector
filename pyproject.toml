@@ -1,0 +1,17 @@
+[project]
+name = "bambu-studio-connector"
+version = "1.7.0b1"
+description = "Unofficial MCP connector for Bambu Studio and Bambu Lab printers"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.14"
+dependencies = ["mcp>=1.10,<2", "paho-mqtt>=2.1,<3", "cascadio>=0.1.1,<0.2", "numpy>=2", "av>=15"]
+
+[dependency-groups]
+dev = ["pytest>=8", "cryptography>=43"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+default-groups = []
