@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0-beta.4 (2026-12-27)
 
 - New, experimental: macOS. Slicing passes the automatic tests with Bambu Studio 2.9.2, but nobody has tried it on their
   own Mac yet. Older versions of Bambu Studio for Mac crash when slicing from the command line

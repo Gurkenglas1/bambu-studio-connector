@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "bambu-studio-connector",
   "display_name": "Bambu Studio (unofficial, beta)",
-  "version": "1.7.0-beta.3",
+  "version": "1.7.0-beta.4",
   "description": "Slice models with Bambu Studio, check printers on the local network and, if you allow it, start and control prints.",
   "author": {
     "name": "bambu-studio-connector contributors"

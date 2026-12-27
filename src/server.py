@@ -35,7 +35,7 @@ import report
 from meshes import Mesh
 from printing import both, own_language, say
 
-VERSION = "1.7.0-beta.3"
+VERSION = "1.7.0-beta.4"
 mcp = report.Server("bambu-studio")
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)

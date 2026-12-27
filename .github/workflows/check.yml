@@ -4,7 +4,7 @@ name: Check
 # The Mac installs Bambu Studio and really slices.
 on:
   push:
-    branches: [main, mac-support]
+    branches: [main]
   pull_request:
 
 permissions:
