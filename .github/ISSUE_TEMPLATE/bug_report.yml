@@ -19,11 +19,18 @@ body:
       label: What did you ask Claude, and what was the message? / Was hast du Claude gefragt, was kam als Meldung?
     validations:
       required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report / Fehlerbericht
+      description: >-
+        Ask Claude "Create a problem report for the Bambu connector" right after the error, check it and paste it here.
+        / Direkt nach dem Fehler Claude um einen Fehlerbericht zum Bambu-Konnektor bitten, prüfen und hier einfügen.
   - type: input
     id: version
     attributes:
       label: Connector and Bambu Studio version / Version von Konnektor und Bambu Studio
-      placeholder: 1.7.0-beta.2, Bambu Studio 2.9.2
+      placeholder: 1.7.0-beta.3, Bambu Studio 2.9.2
     validations:
       required: true
   - type: input

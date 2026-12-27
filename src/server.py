@@ -26,15 +26,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from mcp.server.fastmcp import FastMCP, Image
+from mcp.server.fastmcp import Image
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
 import printing
+import report
 from meshes import Mesh
 from printing import both, own_language, say
 
-mcp = FastMCP("bambu-studio")
+VERSION = "1.7.0-beta.3"
+mcp = report.Server("bambu-studio")
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
 SLICE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)  # overwrite=true möglich
@@ -1687,6 +1689,9 @@ def skip_parts(ids: list[int], printer: str, timeout: float) -> dict[str, Any]:
         lock.release()
 
 
+LAST_TEST: list[dict[str, str]] = []  # letzter Verbindungstest, für den Fehlerbericht
+
+
 def connection_test(printer: str, timeout: float) -> dict[str, Any]:
     target = pick_printer(printer)
     model, steps = printer_model(target["serial"]), []
@@ -1721,13 +1726,69 @@ def connection_test(printer: str, timeout: float) -> dict[str, Any]:
             step("Camera", True, f"Image received ({len(read_camera(timeout, target['serial'])) // 1024} KB)")
         except RuntimeError as e:
             step("Camera", False, str(e))
+    LAST_TEST[:] = steps
     failed = {s["check"] for s in steps if s["result"] == "ERROR"} - {"Camera"}
     return {"printer": target["model"], "steps": steps, "status_works": bool(state),
             "printing_possible": bool(state) and not failed and rules["allow_print"],
             "permissions": rules}
 
 
+def problem_report() -> str:
+    def attempt(work: Any) -> Any:
+        try:
+            return work()
+        except Exception as e:  # der Bericht muss auch bei kaputter Installation gelingen
+            return f"ERROR {e}"
+
+    def studio_version() -> str:
+        text = (data_dir() / "BambuStudio.conf").read_text(encoding="utf-8")
+        return json.loads(text[: text.rindex("}") + 1])["app"]["version"]
+
+    def preset(kind: str, name: str | None) -> str:
+        """Eigene Profile nur als Bambu-Vorlage nennen: Ihr Name kann Privates verraten."""
+        if not name:
+            return "none"
+        own, is_user = presets.items[kind].get(name, ({}, None))
+        seen = set()
+        while is_user and own.get("inherits") and name not in seen:
+            seen.add(name)
+            name = own["inherits"]
+            own, is_user = presets.items[kind].get(name, ({}, None))
+        name = "unknown preset" if is_user is not False else name
+        return f"own preset based on {name}" if seen else name
+
+    presets = attempt(Presets.load)
+    own_names: list[str] = []
+    current: Any = presets
+    if isinstance(presets, Presets):
+        own_names = [n for kind in KINDS for n, (_, user) in presets.items[kind].items() if user]
+        state = studio_state()
+        current = ", ".join([preset("machine", state.get("machine")), preset("process", state.get("process")),
+                             *(preset("filament", f) for f in state.get("filaments") or [])])
+    secrets = [x.strip() for k in ("BAMBU_ACCESS_CODE", "BAMBU_SERIAL", "BAMBU_HOST") for x in _env(k).split(",")]
+    printers = ("not set up" if not any(secrets) else
+                attempt(lambda: ", ".join(p["model"] for p in printer_list())))
+    on = [k for k, v in printing.read_switches(_env).items() if v is True]
+    facts = {"Connector": VERSION, "Bambu Studio": attempt(studio_version),
+             "Program found": attempt(lambda: "yes" if studio_exe() else "no"),
+             "Bambu presets": attempt(system_version), "Selected presets": current,
+             "Printers with access": printers, "Permissions on": ", ".join(on) or "none"}
+    return report.write(facts, LAST_TEST, secrets, own_names)
+
+
 # ---------- Werkzeuge ----------
+
+@mcp.tool(annotations=READ)
+async def create_problem_report() -> str:
+    """Creates a report for a GitHub issue: versions, printer model, presets and the last error messages.
+
+    Use it when something fails or the user wants to report a problem. Access codes, serial numbers, addresses,
+    paths, file names and own preset names are removed. Nothing is sent anywhere. Show the user the whole report,
+    ask them to check it for private data, and let them post it themselves.
+    """
+    text = await asyncio.to_thread(problem_report)
+    return f"{text}\n\n---\nCheck this for private data, then paste it here: {report.ISSUES}"
+
 
 @mcp.tool(annotations=READ)
 async def studio_info() -> dict[str, Any]:

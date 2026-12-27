@@ -3,6 +3,7 @@ import asyncio
 import json
 import shutil
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -56,10 +57,26 @@ def test_inherited_machine_values_are_not_lost(cut):
     assert config(out)["machine_start_gcode"].strip() and "M104" in member(out, "plate_1.gcode")
 
 
-@pytest.mark.parametrize("model", ["A1 mini", "A1", "P1S", "P2S", "X1 Carbon", "X2D", "H2D", "H2S"])
-def test_printer_models(cut, model):
-    info, _ = cut(machine=model)
-    assert model in info["presets"]["printer_model"] and info["plates"][0]["weight_g"] > 1
+def test_all_printers_and_nozzles(profiles, cube, tmp_path):
+    """Alle Bambu-Drucker mit allen Düsen einfarbig, mit der 0,4-mm-Düse auch mit Filamentwechsel."""
+    machines = [n for n, _ in S.Presets.load().visible("machine")]
+    jobs = [(m, False) for m in machines] + [(m, True) for m in machines if m.endswith(" 0.4 nozzle")]
+    assert len(machines) >= 40
+
+    def one(i):
+        machine, two = jobs[i]
+        opt = S.Options(machine=machine)
+        if two:
+            opt.filaments = [S.Presets.load().default_filament(machine)] * 2
+            opt.events = [S.LayerEvent(height_mm=10, action="change_filament", filament=2)]
+        try:
+            plate = S.run_slice(tmp_path / f"{i}.gcode.3mf", opt, src=cube)["plates"][0]
+        except Exception as e:
+            return f"{machine}, {two=}: {e}"
+        good = plate["weight_g"] > 1 and not plate["outside_plate"] and len(plate["filaments"]) == 1 + two
+        return None if good else f"{machine}, {two=}: {plate}"
+    with ThreadPoolExecutor(6) as pool:
+        assert not [x for x in pool.map(one, range(len(jobs))) if x]
 
 
 def test_pause_and_filament_change(cut, sliced):

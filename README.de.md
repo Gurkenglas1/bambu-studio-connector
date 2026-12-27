@@ -30,7 +30,7 @@ auf einem deutschen Windows auf Deutsch.
 | 30 % Infill | 35 min | 17,6 g |
 | 30 % Infill, 4 Wände | 37 min | 21,7 g |
 
-Echte Ergebnisse des Konnektors: X2D, 0,4-mm-Düse, Bambu PLA Basic, 0.20mm Standard. Das kannst du auch fragen:
+Schätzwerte von Bambu Studio, ausgelesen vom Konnektor: X2D, 0,4-mm-Düse, Bambu PLA Basic, 0.20mm Standard. Das kannst du auch fragen:
 
 - „Slice C:\Modelle\halter.stl mit meinem PETG-Profil und 30 % Infill.“
 - „Leg 4 Halter und 2 Deckel auf eine Platte, die Halter mit 5 Wänden.“
@@ -54,15 +54,17 @@ Echte Ergebnisse des Konnektors: X2D, 0,4-mm-Düse, Bambu PLA Basic, 0.20mm Stan
 
 - Windows
 - [Bambu Studio](https://bambulab.com/de/download/studio), mindestens einmal gestartet. Entwickelt mit 2.9.2
-- [uv](https://docs.astral.sh/uv/): `winget install astral-sh.uv`
+- Claude Desktop in aktueller Version
 
 ## Installieren
 
 **Als Erweiterung:** `bambu-studio.mcpb` unter [Releases](https://github.com/Gurkenglas1/bambu-studio-connector/releases) herunterladen
 (oder mit `uv run --no-project build.py` selbst bauen). In Claude Desktop Einstellungen → Erweiterungen → erweiterte Einstellungen → Erweiterung installieren und die Datei wählen. Ein
-Doppelklick geht nur, wenn Windows `.mcpb`-Dateien mit Claude verknüpft hat.
+Doppelklick geht nur, wenn Windows `.mcpb`-Dateien mit Claude verknüpft hat. Claude lädt Python und die nötigen Pakete selbst,
+der erste Start kann deshalb eine Minute dauern und braucht Internet. Meldet eine ältere Claude-Version, dass `uv` fehlt,
+aktualisiere Claude oder installiere es mit `winget install astral-sh.uv`.
 
-**Oder über die Konfigurationsdatei:** Diesen Ordner dauerhaft ablegen und in `claude_desktop_config.json` ergänzen:
+**Oder über die Konfigurationsdatei:** Dafür brauchst du [uv](https://docs.astral.sh/uv/): `winget install astral-sh.uv`. Diesen Ordner dauerhaft ablegen und in `claude_desktop_config.json` ergänzen:
 
 ```json
 {
@@ -122,11 +124,18 @@ USB-Stick oder eine SD-Karte. H2C, H3C und P3C wechseln Düsen selbst; dort übe
 
 | | Bambu Studio 2.9.2, Windows 11 | Simulierter Drucker | Echter Drucker |
 |---|---|---|---|
-| Slicen | ja, alle 16 Bambu-Modelle | – | ein kleiner einfarbiger Druck am X2D |
+| Slicen | ja, alle 16 Bambu-Modelle mit allen Düsengrößen | – | ein kleiner einfarbiger Druck am X2D |
 | Status, Spulen, Verbindungstest, Druckcheck | – | ja | X2D |
 | Start, Pause, Abbrechen, Tempo, Teile überspringen | – | X2D, P1S | **nein** |
 | Kamerabild | – | beide Kameraarten | **nein** |
 | Cloud-Abgleich gespeicherter Profile | **nein** | – | – |
+
+## Wenn etwas nicht klappt
+
+Bitte Claude direkt nach dem Fehler: *„Erstelle einen Fehlerbericht zum Bambu-Konnektor.“* Darin stehen Versionen, Druckermodell und
+die letzten Fehler, aber kein Zugangscode, keine Seriennummer, keine Adressen, Pfade, Dateinamen oder Namen eigener Profile. Es wird
+nichts automatisch gesendet. Prüf ihn und füge ihn dann in eine
+[Fehlermeldung](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new?template=bug_report.yml) ein.
 
 Mit deinem Drucker getestet? Schick bitte einen [Bericht](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new?template=printer_report.yml).
 

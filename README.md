@@ -30,7 +30,7 @@ are in German on a German Windows and in English everywhere else.
 | 30 % infill | 35 min | 17.6 g |
 | 30 % infill, 4 walls | 37 min | 21.7 g |
 
-Real results from the connector: X2D, 0.4 mm nozzle, Bambu PLA Basic, 0.20 mm Standard. More things to ask:
+Estimates by Bambu Studio, read by the connector: X2D, 0.4 mm nozzle, Bambu PLA Basic, 0.20 mm Standard. More things to ask:
 
 - "Slice C:\models\holder.stl with my PETG profile and 30 % infill."
 - "Put 4 holders and 2 lids on one plate, the holders with 5 walls."
@@ -55,15 +55,17 @@ the result matches what you selected.
 
 - Windows
 - [Bambu Studio](https://bambulab.com/en/download/studio), started at least once. Developed with 2.9.2
-- [uv](https://docs.astral.sh/uv/): `winget install astral-sh.uv`
+- Claude Desktop, up to date
 
 ## Install
 
 **As an extension.** Download `bambu-studio.mcpb` from the [releases](https://github.com/Gurkenglas1/bambu-studio-connector/releases)
 (or build it with `uv run --no-project build.py`). In Claude Desktop open Settings → Extensions → Advanced settings → Install extension and choose the file. Double-clicking only
-works if Windows has linked `.mcpb` files to Claude.
+works if Windows has linked `.mcpb` files to Claude. Claude downloads Python and the required packages itself, so the first
+start can take a minute and needs internet. If an older version of Claude says that `uv` is missing, update Claude or
+install it with `winget install astral-sh.uv`.
 
-**Or by configuration file.** Put this folder in a permanent place and add this to `claude_desktop_config.json`:
+**Or by configuration file.** This way needs [uv](https://docs.astral.sh/uv/): `winget install astral-sh.uv`. Put this folder in a permanent place and add this to `claude_desktop_config.json`:
 
 ```json
 {
@@ -123,13 +125,20 @@ needs a USB stick or SD card. H2C, H3C and P3C change nozzles themselves; start 
 
 | | Bambu Studio 2.9.2, Windows 11 | Simulated printer | Real printer |
 |---|---|---|---|
-| Slicing | yes, all 16 Bambu models | – | one small single-colour print on an X2D |
+| Slicing | yes, all 16 Bambu models with every nozzle size | – | one small single-colour print on an X2D |
 | Status, spools, connection test, pre-print check | – | yes | X2D |
 | Start, pause, stop, speed, skip parts | – | X2D, P1S | **no** |
 | Camera image | – | both camera types | **no** |
 | Cloud sync of saved profiles | **no** | – | – |
 
-Tested it on yours? Please send a [printer report](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new?template=printer_report.yml).
+## If something goes wrong
+
+Ask Claude right after the error: *"Create a problem report for the Bambu connector."* It holds versions, printer model and
+the last errors, without access code, serial number, addresses, paths, file names or names of your own presets. Nothing is sent
+automatically. Check it, then paste it into a
+[bug report](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new?template=bug_report.yml).
+
+Tested it on your printer? Please send a [printer report](https://github.com/Gurkenglas1/bambu-studio-connector/issues/new?template=printer_report.yml).
 
 ## Development
 

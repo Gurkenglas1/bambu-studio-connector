@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0-beta.3 (2026-12-27)
+
+- New: ask Claude for a problem report. It holds versions, printer model and the last errors, but no access code, serial
+  number, address, path, file name or own preset name. Nothing is sent; you check it and post it yourself
+- Installing the extension no longer asks for `uv`: current versions of Claude Desktop bring it along
+- Slicing is now tested with every Bambu printer and nozzle size in Bambu Studio 2.9.2, and with a filament change
+
 ## 1.7.0-beta.2 (2026-12-25)
 
 - Tools, settings and messages are now in English
