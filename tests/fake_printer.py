@@ -53,11 +53,11 @@ def certificate(name, key, issuer, issuer_key, is_ca):
 
 
 class FakePrinter:
-    def __init__(self, folder: Path, studio: Path) -> None:
+    def __init__(self, folder: Path, resources: Path) -> None:
         self.exe = folder / "bambu-studio.exe"
         self.exe.touch()
         for name in ("printers", "hms"):
-            shutil.copytree(studio.parent / "resources" / name, folder / "resources" / name)
+            shutil.copytree(resources / name, folder / "resources" / name)
         ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         (folder / "resources/cert").mkdir()
         (folder / "resources/cert/printer.cer").write_bytes(

@@ -125,8 +125,8 @@
   "user_config": {
     "studio_exe": {
       "type": "string",
-      "title": "Path to bambu-studio.exe",
-      "description": "Leave empty to find it automatically.",
+      "title": "Path to Bambu Studio",
+      "description": "Leave empty to find it automatically. Windows: bambu-studio.exe, Mac: BambuStudio.app.",
       "required": false,
       "default": ""
     },
@@ -155,7 +155,7 @@
     "allow_print": {
       "type": "boolean",
       "title": "Allow starting prints",
-      "description": "Off: Claude cannot print anything. On: Claude may start prints, but a window on this PC asks first. Developer Mode must be on at the printer.",
+      "description": "Off: Claude cannot print anything. On: Claude may start prints, but a window on this computer asks first. Developer Mode must be on at the printer.",
       "required": false,
       "default": false
     },
@@ -197,7 +197,7 @@
     "control_without_asking": {
       "type": "boolean",
       "title": "Resume, stop and skip without asking",
-      "description": "Off: a window on this PC asks first.",
+      "description": "Off: a window on this computer asks first.",
       "required": false,
       "default": false
     },
@@ -218,7 +218,8 @@
   },
   "compatibility": {
     "platforms": [
-      "win32"
+      "win32",
+      "darwin"
     ],
     "runtimes": {
       "python": ">=3.11,<3.14"

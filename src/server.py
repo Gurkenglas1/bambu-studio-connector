@@ -72,8 +72,20 @@ def _env(name: str) -> str:
     return "" if value.startswith("${") else value
 
 
+MAC_APP = "BambuStudio.app"
+MAC_EXE = "Contents/MacOS/BambuStudio"
+
+
 def studio_exe() -> Path:
-    candidates = [_env("BAMBU_STUDIO_EXE")]
+    custom = _env("BAMBU_STUDIO_EXE")
+    if printing.MAC:
+        if custom.rstrip("/").endswith(".app"):  # im Finder sieht man nur das Programm, nicht die Datei darin
+            custom = str(Path(custom).expanduser() / MAC_EXE)
+        for c in (custom, f"/Applications/{MAC_APP}/{MAC_EXE}", str(Path.home() / "Applications" / MAC_APP / MAC_EXE)):
+            if c and Path(c).is_file():
+                return Path(c)
+        raise RuntimeError("Bambu Studio not found. Enter the path to BambuStudio.app in the settings.")
+    candidates = [custom]
     # Claude reicht ProgramFiles nicht immer an Konnektoren weiter.
     drive = os.environ.get("SystemDrive", "C:")
     for folder in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"),
@@ -86,9 +98,21 @@ def studio_exe() -> Path:
     raise RuntimeError("Bambu Studio not found. Enter the path to bambu-studio.exe in the settings.")
 
 
+def resources() -> Path:
+    """Mitgelieferte Dateien von Bambu Studio: neben der exe, auf dem Mac eine Ebene höher in Contents/Resources."""
+    beside = studio_exe().parent / "resources"
+    return beside if beside.is_dir() or not printing.MAC else studio_exe().parents[1] / "Resources"
+
+
+def app_data(windows_variable: str) -> Path:
+    if printing.MAC:
+        return Path.home() / "Library" / "Application Support"
+    return Path(os.environ[windows_variable])
+
+
 def data_dir() -> Path:
     custom = _env("BAMBU_STUDIO_DATA")
-    return Path(custom) if custom else Path(os.environ["APPDATA"]) / "BambuStudio"
+    return Path(custom) if custom else app_data("APPDATA") / "BambuStudio"
 
 
 def studio_state() -> dict[str, Any]:
@@ -979,12 +1003,20 @@ def check_output(path: str, default: Path | None, inputs: list[Path], overwrite:
     return out
 
 
-def launch_detached(cmd: list[str]) -> None:
-    """Startet über WMI. Ein normaler Kindprozess würde zusammen mit Claude beendet."""
+def open_studio(file: Path) -> None:
+    """Startet über WMI oder open. Ein normaler Kindprozess würde zusammen mit Claude beendet."""
+    exe = studio_exe()
+    if printing.MAC:
+        app = next((str(p) for p in exe.parents if p.suffix == ".app"), str(exe))
+        run = subprocess.run(["/usr/bin/open", "-a", app, str(file)], stdin=subprocess.DEVNULL, capture_output=True,
+                             timeout=30)
+        if run.returncode:
+            raise RuntimeError(f"Bambu Studio could not be started (code {run.returncode}).")
+        return
     script = ("$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create "
               "-Arguments @{CommandLine=$env:BAMBU_MCP_CMD}; exit $r.ReturnValue")
     run = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
-                         env={**os.environ, "BAMBU_MCP_CMD": subprocess.list2cmdline(cmd)},
+                         env={**os.environ, "BAMBU_MCP_CMD": subprocess.list2cmdline([str(exe), str(file)])},
                          stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if run.returncode:
@@ -1037,7 +1069,7 @@ HMS_LEVELS = {1: "fatal", 2: "serious", 3: "common", 4: "info"}
 
 def printer_model(serial: str) -> dict[str, Any]:
     """Modell und Fähigkeiten nach den Daten von Bambu Studio, erkannt am Anfang der Seriennummer."""
-    for f in sorted((studio_exe().parent / "resources" / "printers").glob("*.json")):
+    for f in sorted((resources() / "printers").glob("*.json")):
         try:
             d = json.loads(f.read_text(encoding="utf-8")).get("00.00.00.00") or {}
         except (OSError, ValueError, AttributeError):
@@ -1053,11 +1085,11 @@ def printer_model(serial: str) -> dict[str, Any]:
 
 
 def hms_messages(p: dict[str, Any], serial: str) -> list[str]:
-    """Meldungen des Druckers in der Sprache von Windows. Einträge ohne jeden Text zeigt auch Bambu Studio nicht an."""
+    """Meldungen des Druckers in der Sprache des Systems. Einträge ohne jeden Text zeigt auch Bambu Studio nicht an."""
     texts: dict[str, dict[str, str]] = {}
     errors: list[dict[str, str]] = []
     for lang in ("de", "en") if printing.german() else ("en", "de"):
-        f = studio_exe().parent / "resources" / "hms" / f"hms_{lang}_{serial[:3].upper()}.json"
+        f = resources() / "hms" / f"hms_{lang}_{serial[:3].upper()}.json"
         try:
             data = json.loads(f.read_text(encoding="utf-8"))["data"]
         except (OSError, ValueError, KeyError, TypeError):
@@ -1247,7 +1279,7 @@ def pick_printer(wanted: str = "") -> dict[str, str]:
 
 
 def printer_tls() -> ssl.SSLContext:
-    ctx = ssl.create_default_context(cafile=str(studio_exe().parent / "resources" / "cert" / "printer.cer"))
+    ctx = ssl.create_default_context(cafile=str(resources() / "cert" / "printer.cer"))
     ctx.check_hostname = False  # Zertifikat lautet auf die Seriennummer, nicht die IP: siehe is_printer
     ctx.verify_flags &= ~getattr(ssl, "VERIFY_X509_STRICT", 0)
     return ctx
@@ -1427,7 +1459,7 @@ def plate_objects(path: Path, plate: int) -> list[dict[str, Any]]:
 
 
 def jobs_file() -> Path:
-    return Path(_env("BAMBU_CONNECTOR_DATA") or Path(os.environ["LOCALAPPDATA"]) / "bambu-connector") / "jobs.json"
+    return Path(_env("BAMBU_CONNECTOR_DATA") or app_data("LOCALAPPDATA") / "bambu-connector") / "jobs.json"
 
 
 def known_jobs() -> list[dict[str, Any]]:
@@ -2155,7 +2187,7 @@ async def inspect_3mf(path: str) -> dict[str, Any]:
 async def open_in_bambu_studio(path: str) -> str:
     """Opens a model or sliced file in the Bambu Studio window. Does not start a print."""
     p = check_file(path, MODEL_EXT)
-    await asyncio.to_thread(launch_detached, [str(studio_exe()), str(p)])
+    await asyncio.to_thread(open_studio, p)
     return f"Opened: {p}"
 
 

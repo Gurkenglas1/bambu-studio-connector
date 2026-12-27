@@ -5,7 +5,7 @@
 [![Check](https://github.com/Gurkenglas1/bambu-studio-connector/actions/workflows/check.yml/badge.svg)](https://github.com/Gurkenglas1/bambu-studio-connector/actions/workflows/check.yml)
 [![Release](https://img.shields.io/github/v/release/Gurkenglas1/bambu-studio-connector?include_prereleases)](https://github.com/Gurkenglas1/bambu-studio-connector/releases)
 [![MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
-![Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
+![Windows, macOS experimental](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20(experimental)-lightgrey)
 
 A local MCP server that lets Claude slice models with **your installed Bambu Studio** and your own profiles, check
 your printer over the local network and, only if you allow it, start and control prints.
@@ -15,8 +15,8 @@ your printer over the local network and, only if you allow it, start and control
 
 > **Beta. Use at your own risk and stay near the printer.** See [what has been tested](#what-has-been-tested).
 
-Tools, settings and messages are in English. Claude still answers in your language. The confirmation windows on the PC
-are in German on a German Windows and in English everywhere else.
+Tools, settings and messages are in English. Claude still answers in your language. The confirmation windows on the
+computer are in German on a German system and in English everywhere else.
 
 ## Example
 
@@ -53,7 +53,7 @@ the result matches what you selected.
 
 ## Requirements
 
-- Windows
+- Windows, or macOS (experimental, see [Mac](#mac))
 - [Bambu Studio](https://bambulab.com/en/download/studio), started at least once. Developed with 2.9.2
 - Claude Desktop, up to date
 
@@ -84,6 +84,15 @@ required Python packages. Use only one of the two ways.
 If Bambu Studio is not in the usual program folder, set its path in the extension settings or as `BAMBU_STUDIO_EXE`.
 
 Then ask Claude: *"Show my Bambu profiles."*
+
+### Mac
+
+**Experimental: not yet tried on a user's Mac.** Installing works as above; for the configuration file install `uv` with
+`brew install uv` and use a path such as `/Users/you/bambu-studio-connector`. Bambu Studio is expected in the
+Applications folder.
+
+Some versions of Bambu Studio for Mac [crash when slicing from the command line](https://github.com/bambulab/BambuStudio/issues/9968),
+above all for printers with two nozzles (H2D, X2D). The connector cannot fix that. Please report what happens on yours.
 
 ## Printer access (optional)
 
@@ -131,6 +140,8 @@ needs a USB stick or SD card. H2C, H3C and P3C change nozzles themselves; start 
 | Camera image | – | both camera types | **no** |
 | Cloud sync of saved profiles | **no** | – | – |
 
+Nothing in this table has been tested on a Mac yet.
+
 ## If something goes wrong
 
 Ask Claude right after the error: *"Create a problem report for the Bambu connector."* It holds versions, printer model and
@@ -142,11 +153,11 @@ Tested it on your printer? Please send a [printer report](https://github.com/Gur
 
 ## Development
 
-    uv run --group dev pytest  # needs Windows and Bambu Studio; no printer
+    uv run --group dev pytest  # needs Windows or macOS and Bambu Studio; no printer
     uv run --no-project build.py  # writes bambu-studio.mcpb
 
 The tests use a temporary data folder and a simulated printer on 127.0.0.1 (ports 322, 990, 6000 and 8883). They do
-not touch your profiles or your printer. The automatic check on GitHub has no Bambu Studio and skips most of them.
+not touch your profiles or your printer. On GitHub's Windows machine there is no Bambu Studio, so most of them are skipped there.
 
 See also [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and [Changelog](CHANGELOG.md).
 

@@ -8,7 +8,7 @@ Starting and controlling prints and the camera have only been tested with a simu
 
 ## Set up
 
-You need Windows, Bambu Studio (started once), Git and [uv](https://docs.astral.sh/uv/).
+You need Windows or macOS, Bambu Studio (started once), Git and [uv](https://docs.astral.sh/uv/).
 
     git clone https://github.com/Gurkenglas1/bambu-studio-connector.git
     cd bambu-studio-connector
@@ -16,7 +16,7 @@ You need Windows, Bambu Studio (started once), Git and [uv](https://docs.astral.
     uv run --no-project build.py
 
 The tests need no printer and do not touch your profiles. Without Bambu Studio most of them are skipped. That is also
-the case for the automatic check on GitHub, so please run them on your PC.
+the case for the automatic check on GitHub's Windows machine, so please run them on your PC.
 
 ## Where things are
 

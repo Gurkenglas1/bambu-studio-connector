@@ -1,9 +1,10 @@
 name: Check
 
-# GitHub's machines have no Bambu Studio, so the slicing and printer tests are skipped here. Run them on your PC.
+# The Windows machine has no Bambu Studio, so slicing and printer tests are skipped there. Run them on your PC.
+# The Mac installs Bambu Studio and really slices.
 on:
   push:
-    branches: [main]
+    branches: [main, mac-support]
   pull_request:
 
 permissions:
@@ -11,8 +12,12 @@ permissions:
 
 jobs:
   check:
-    runs-on: windows-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       PYTHONUTF8: "1"
     steps:
@@ -20,6 +25,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - if: runner.os == 'macOS'
+        run: brew install --cask bambu-studio
       - run: uv sync --locked --group dev
       - run: uvx pyflakes src tests build.py
       - run: uv run --group dev pytest -rs

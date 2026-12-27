@@ -40,7 +40,8 @@ def scrub(text: str, secrets: Iterable[str] = (), names: Iterable[str] = ()) -> 
         for word in sorted({w for w in words if w and len(w) > 1}, key=len, reverse=True):
             text = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", mark, text, flags=re.I)
     # In Anführungszeichen dürfen Pfade Leerzeichen enthalten, sonst enden sie an der Dateiendung oder am Zeilenende.
-    path = r"(?:[A-Za-z]:[\\/]|\\\\)"
+    mac = r"(?<![\w/.])(?:~|/(?:Users|Volumes|Applications|Library|private|var|tmp|home|opt))/"
+    path = rf"(?:[A-Za-z]:[\\/]|\\\\|{mac})"
     text = re.sub(rf"(['\"]){path}.*?\1", "[path]", text)
     text = re.sub(rf"{path}[^\n\"'<>|]*?{FILES}\b", "[path]", text, flags=re.I)
     text = re.sub(rf"{path}[^\n\"'<>|]*", "[path]", text)
@@ -52,7 +53,7 @@ def scrub(text: str, secrets: Iterable[str] = (), names: Iterable[str] = ()) -> 
 
 
 def computer_names() -> list[str]:
-    found = [os.environ.get("USERNAME", ""), os.environ.get("COMPUTERNAME", ""), Path.home().name]
+    found = [os.environ.get("USERNAME", ""), os.environ.get("USER", ""), os.environ.get("COMPUTERNAME", ""), Path.home().name]
     try:
         found.append(socket.gethostname())
     except OSError:
@@ -74,9 +75,11 @@ class Server(FastMCP):
 
 def write(facts: dict[str, Any], test: list[dict[str, str]], secrets: list[str], names: list[str]) -> str:
     names = [*names, *computer_names()]
+    mac = platform.mac_ver()[0]
+    system = f"macOS: {mac}" if mac else f"Windows: {platform.version()}"
     lines = ["### Bambu Studio connector report", ""]
     lines += [f"- {k}: {scrub(str(v), secrets, names)}" for k, v in facts.items()]
-    lines += [f"- Windows: {platform.version()} ({platform.machine()})", f"- Python: {platform.python_version()}"]
+    lines += [f"- {system} ({platform.machine()})", f"- Python: {platform.python_version()}"]
     if test:
         lines += ["", "**Last connection test**", ""]
         lines += [f"- {s['check']}: {s['result']} - {scrub(s['detail'], secrets, names)}" for s in test]

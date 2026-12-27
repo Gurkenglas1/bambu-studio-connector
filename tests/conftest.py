@@ -1,6 +1,6 @@
 """Gemeinsame Testumgebung.
 
-Die Tests brauchen Windows und ein installiertes Bambu Studio. Sie benutzen nur einen eigenen Datenordner und
+Die Tests brauchen Windows oder macOS und ein installiertes Bambu Studio. Sie benutzen nur einen eigenen Datenordner und
 einen simulierten Drucker auf 127.0.0.1. Eigene Profile, echte Drucker und die Bambu-Cloud bleiben unberührt.
 """
 import json
@@ -50,8 +50,8 @@ def studio() -> Path:
 def profiles(studio, tmp_path_factory) -> Path:
     """Datenordner mit den mitgelieferten Profilen, getrennt von dem des Nutzers."""
     data = tmp_path_factory.mktemp("studio-data")
-    shutil.copytree(studio.parent / "resources/profiles/BBL", data / "system/BBL")
-    shutil.copy2(studio.parent / "resources/profiles/BBL.json", data / "system")
+    shutil.copytree(S.resources() / "profiles/BBL", data / "system/BBL")
+    shutil.copy2(S.resources() / "profiles/BBL.json", data / "system")
     (data / "BambuStudio.conf").write_text(json.dumps({
         "app": {"curr_bed_type": "4"},
         "presets": {"machine": X2D, "process": STANDARD, "filaments": [PLA]}}), encoding="utf-8")
@@ -92,7 +92,7 @@ def sliced(profiles, cube, tmp_path_factory) -> dict[str, Path]:
 @pytest.fixture(scope="session")
 def fake(studio, tmp_path_factory) -> FakePrinter:
     try:
-        return FakePrinter(tmp_path_factory.mktemp("fake-studio"), studio)
+        return FakePrinter(tmp_path_factory.mktemp("fake-studio"), S.resources())
     except OSError as e:
         pytest.skip(f"Ein Port des simulierten Druckers ist belegt: {e}")
 

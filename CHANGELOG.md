@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New, experimental: macOS. Not yet tried on a user's Mac. Some versions of Bambu Studio for Mac crash when slicing from
+  the command line, above all for printers with two nozzles
+
 ## 1.7.0-beta.3 (2026-12-27)
 
 - New: ask Claude for a problem report. It holds versions, printer model and the last errors, but no access code, serial

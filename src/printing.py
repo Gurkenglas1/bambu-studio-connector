@@ -6,16 +6,21 @@ import ftplib
 import re
 import socket
 import ssl
+import subprocess
+import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+MAC = sys.platform == "darwin"
+
 # ---------- Sprache ----------
-# Alles für Claude ist Englisch. Fenster am PC und Druckermeldungen folgen der Sprache von Windows.
+# Alles für Claude ist Englisch. Fenster am PC und Druckermeldungen folgen der Sprache von Windows oder macOS.
 
 class Both(str):
     """Englischer Text, der seine deutsche Fassung für das Rückfrage-Fenster mitführt."""
@@ -28,7 +33,20 @@ def both(en: str, de: str) -> Both:
     return text
 
 
+@lru_cache(1)
+def mac_language() -> str:
+    try:
+        run = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], stdin=subprocess.DEVNULL,
+                             capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    found = re.search(r"[A-Za-z]{2,3}", run.stdout.decode("utf-8", "replace"))  # erste Sprache der Liste
+    return found[0].lower() if found else ""
+
+
 def german() -> bool:
+    if MAC:
+        return mac_language() == "de"
     return ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x07
 
 
@@ -98,12 +116,36 @@ def reasons_to_ask(switches: dict[str, Any], check: dict[str, Any], state: str, 
     return out
 
 
+# Texte kommen als Argumente, nie als Teil des Skripts: Dateinamen dürfen kein AppleScript werden.
+MAC_WINDOW = """on run argv
+    activate
+    set answer to display dialog (item 2 of argv) with title (item 1 of argv) ¬
+        buttons {item 3 of argv, item 4 of argv} default button 1 cancel button 1 ¬
+        with icon caution giving up after ((item 5 of argv) as integer)
+    if gave up of answer then return "no"
+    if button returned of answer is (item 4 of argv) then return "yes"
+    return "no"
+end run"""
+
+
+def ask_user_mac(title: str, text: str, seconds: int) -> bool:
+    try:
+        run = subprocess.run(["/usr/bin/osascript", "-e", MAC_WINDOW, title, text, say("No", "Nein"), say("Yes", "Ja"),
+                              str(seconds)], stdin=subprocess.DEVNULL, capture_output=True, timeout=seconds + 15)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return run.returncode == 0 and run.stdout.strip() == b"yes"
+
+
 def ask_user(text: str, seconds: int = 120) -> bool:
-    """Fragt mit einem Windows-Fenster nach. Nur ein Mensch am PC kann zustimmen; Zeitablauf heißt Nein."""
+    """Fragt mit einem Fenster nach. Nur ein Mensch am PC kann zustimmen; Zeitablauf und Fehler heißen Nein."""
+    title = say("Bambu connector for Claude", "Bambu-Konnektor für Claude")
+    if MAC:
+        return ask_user_mac(title, text, seconds)
     yes_no, warning, default_no, topmost, foreground = 0x4, 0x30, 0x100, 0x40000, 0x10000
     box = ctypes.windll.user32.MessageBoxTimeoutW
     box.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint, ctypes.c_ushort, ctypes.c_uint]
-    return box(None, text, say("Bambu connector for Claude", "Bambu-Konnektor für Claude"),
+    return box(None, text, title,
                yes_no | warning | default_no | topmost | foreground,
                0, seconds * 1000) == 6
 
