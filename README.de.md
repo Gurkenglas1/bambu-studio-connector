@@ -89,8 +89,10 @@ Liegt Bambu Studio nicht im üblichen Programmordner, den Pfad in den Einstellun
 Konfigurationsdatei `uv` mit `brew install uv` installieren und einen Pfad wie `/Users/du/bambu-studio-connector`
 eintragen. Bambu Studio wird im Ordner „Programme“ erwartet.
 
-Manche Versionen von Bambu Studio für Mac [stürzen beim Slicen über die Kommandozeile ab](https://github.com/bambulab/BambuStudio/issues/9968),
-vor allem bei Druckern mit zwei Düsen (H2D, X2D). Das kann der Konnektor nicht beheben. Bitte berichte, wie es bei dir läuft.
+Das Slicen besteht die automatischen Tests auf Macs mit Apple- und Intel-Chip mit Bambu Studio 2.9.2, für alle
+Bambu-Modelle. Ältere Versionen [stürzen beim Slicen über die Kommandozeile ab](https://github.com/bambulab/BambuStudio/issues/9968),
+also bitte Bambu Studio aktualisieren. Rückfrage-Fenster und das Öffnen von Dateien in Bambu Studio muss noch jemand an
+einem echten Mac ausprobieren.
 
 ## Drucker (optional)
 
@@ -139,7 +141,7 @@ USB-Stick oder eine SD-Karte. H2C, H3C und P3C wechseln Düsen selbst; dort übe
 | Kamerabild | – | beide Kameraarten | **nein** |
 | Cloud-Abgleich gespeicherter Profile | **nein** | – | – |
 
-Auf einem Mac ist davon noch nichts getestet.
+Auf einem Mac liefen bisher nur die automatischen Tests auf GitHub, siehe [Mac](#mac).
 
 ## Wenn etwas nicht klappt
 

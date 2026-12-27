@@ -7,6 +7,7 @@ import re
 import shutil
 import socket
 import ssl
+import sys
 import struct
 import threading
 from fractions import Fraction
@@ -73,7 +74,8 @@ class FakePrinter:
         self.video = None
         self.reset()
         for port, handler in ((8883, self._mqtt), (990, self._ftp), (6000, self._jpeg_camera), (322, self._rtsp)):
-            server = socket.create_server(("127.0.0.1", port))
+            # macOS gibt Ports unter 1024 ohne Adminrechte nur für alle Adressen frei.
+            server = socket.create_server(("" if sys.platform == "darwin" else "127.0.0.1", port))
             threading.Thread(target=self._accept, args=(server, handler), daemon=True).start()
 
     def reset(self) -> None:

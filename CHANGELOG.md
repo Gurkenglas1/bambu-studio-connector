@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- New, experimental: macOS. Not yet tried on a user's Mac. Some versions of Bambu Studio for Mac crash when slicing from
-  the command line, above all for printers with two nozzles
+- New, experimental: macOS. Slicing passes the automatic tests with Bambu Studio 2.9.2, but nobody has tried it on their
+  own Mac yet. Older versions of Bambu Studio for Mac crash when slicing from the command line
 
 ## 1.7.0-beta.3 (2026-12-27)
 

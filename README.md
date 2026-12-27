@@ -91,8 +91,9 @@ Then ask Claude: *"Show my Bambu profiles."*
 `brew install uv` and use a path such as `/Users/you/bambu-studio-connector`. Bambu Studio is expected in the
 Applications folder.
 
-Some versions of Bambu Studio for Mac [crash when slicing from the command line](https://github.com/bambulab/BambuStudio/issues/9968),
-above all for printers with two nozzles (H2D, X2D). The connector cannot fix that. Please report what happens on yours.
+Slicing passes the automatic tests on Apple and Intel Macs with Bambu Studio 2.9.2, for all Bambu models. Older versions
+[crash when slicing from the command line](https://github.com/bambulab/BambuStudio/issues/9968), so please update Bambu Studio.
+Confirmation windows and opening files in Bambu Studio still need a try on a real Mac.
 
 ## Printer access (optional)
 
@@ -140,7 +141,7 @@ needs a USB stick or SD card. H2C, H3C and P3C change nozzles themselves; start 
 | Camera image | – | both camera types | **no** |
 | Cloud sync of saved profiles | **no** | – | – |
 
-Nothing in this table has been tested on a Mac yet.
+On a Mac only the automatic tests on GitHub have run so far, see [Mac](#mac).
 
 ## If something goes wrong
 
