@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
@@ -29,5 +29,13 @@ jobs:
         run: brew install --cask bambu-studio
       - run: uv sync --locked --group dev
       - run: uvx pyflakes src tests build.py
-      - run: uv run --group dev pytest -rs
+      - run: uv run --group dev pytest -rs --tb=short 2>&1 | tee pytest.log
+        shell: bash
+      - if: always()
+        name: Show the result on the overview page
+        shell: bash
+        run: |
+          [ -f pytest.log ] || exit 0
+          text=$(tail -c 3500 pytest.log | sed 's/%/%25/g' | tr -d '\r' | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=Tests on ${{ matrix.os }}::$text"
       - run: uv run --no-project build.py
